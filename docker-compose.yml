@@ -39,7 +39,6 @@ services:
         condition: service_healthy
     networks:
       - app_network
-    command: ["node", "server.js"]
 
 volumes:
   postgres_data:
