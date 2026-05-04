@@ -34,19 +34,16 @@ services:
       - "3000:3000"
     volumes:
       - ./:/app
-      - node_modules:/app/node_modules
       - ./.next:/app/.next
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - app_network
-    command: sh -c "npm install && npx prisma generate && npm run dev"
+    command: sh -c "npm install && npx prisma generate && npx prisma db push && npm run dev"
 
 volumes:
   postgres_data_dev:
-    driver: local
-  node_modules:
     driver: local
 
 networks:
