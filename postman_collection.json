@@ -1,0 +1,722 @@
+{
+  "info": {
+    "name": "Dynamic Game Config Backend API",
+    "description": "Comprehensive test collection for the Dynamic Game Config Backend API. Tests table creation, column definitions, row operations, cell updates, and validation scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "dynamic-game-config-api-v1",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "activeTableSlug",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeColumnId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeRowId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeCellId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Setup & Tables",
+      "item": [
+        {
+          "name": "Create Table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has table id and slug\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('slug');",
+                  "    pm.collectionVariables.set(\"activeTableSlug\", jsonData.slug);",
+                  "    console.log(\"Set activeTableSlug:\", jsonData.slug);",
+                  "});",
+                  "",
+                  "pm.test(\"Table has correct name\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.name).to.eql(\"Hero Stats\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hero Stats\",\n  \"slug\": \"hero-stats\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables"]
+            },
+            "description": "Creates a new table for Hero Stats. Note: This endpoint needs to be implemented or you can create the table directly via Prisma Studio."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Table Meta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has table metadata\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('name');",
+                  "    pm.expect(jsonData).to.have.property('columns');",
+                  "});",
+                  "",
+                  "pm.test(\"Columns is an array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.columns).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/meta",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "meta"]
+            },
+            "description": "Retrieves table metadata including all column definitions and validation rules."
+          },
+          "response": []
+        }
+      ],
+      "description": "Setup folder for creating and retrieving table metadata."
+    },
+    {
+      "name": "02 Columns",
+      "item": [
+        {
+          "name": "Add String Column (hero_name)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Column created with correct type\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.key).to.eql('hero_name');",
+                  "    pm.expect(jsonData.type).to.eql('string');",
+                  "    pm.expect(jsonData.isRequired).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"hero_name\",\n  \"name\": \"Hero Name\",\n  \"type\": \"string\",\n  \"isRequired\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/columns",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "columns"]
+            },
+            "description": "Creates a required string column for hero names."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Number Column (power_level)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Column created with correct type\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.key).to.eql('power_level');",
+                  "    pm.expect(jsonData.type).to.eql('number');",
+                  "    pm.expect(jsonData.isRequired).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"power_level\",\n  \"name\": \"Power Level\",\n  \"type\": \"number\",\n  \"isRequired\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/columns",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "columns"]
+            },
+            "description": "Creates a required number column for power levels."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Enum Column (element)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Column created with correct type and enum values\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.key).to.eql('element');",
+                  "    pm.expect(jsonData.type).to.eql('enum');",
+                  "    pm.expect(jsonData.isRequired).to.be.true;",
+                  "    pm.expect(jsonData.enumValues).to.include.members(['Fire', 'Water', 'Earth']);",
+                  "    pm.collectionVariables.set(\"activeColumnId\", jsonData.id);",
+                  "    console.log(\"Set activeColumnId:\", jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"element\",\n  \"name\": \"Element\",\n  \"type\": \"enum\",\n  \"isRequired\": true,\n  \"enumValues\": [\"Fire\", \"Water\", \"Earth\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/columns",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "columns"]
+            },
+            "description": "Creates a required enum column for element types with predefined values."
+          },
+          "response": []
+        }
+      ],
+      "description": "Column creation folder with different data types."
+    },
+    {
+      "name": "03 Rows & Data",
+      "item": [
+        {
+          "name": "Create Row (Valid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Row created successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('tableId');",
+                  "    pm.collectionVariables.set(\"activeRowId\", jsonData.id);",
+                  "    console.log(\"Set activeRowId:\", jsonData.id);",
+                  "});",
+                  "",
+                  "// Get the row to extract cell IDs",
+                  "setTimeout(function() {",
+                  "    const tableSlug = pm.collectionVariables.get(\"activeTableSlug\");",
+                  "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "    ",
+                  "    pm.sendRequest({",
+                  "        url: `${baseUrl}/tables/${tableSlug}/rows`,",
+                  "        method: 'GET'",
+                  "    }, function (err, response) {",
+                  "        if (!err && response.code === 200) {",
+                  "            const data = response.json();",
+                  "            if (data.rows && data.rows.length > 0) {",
+                  "                const lastRow = data.rows[data.rows.length - 1];",
+                  "                // Find the element cell",
+                  "                const elementCell = lastRow.cells?.find(c => c.column.key === 'element');",
+                  "                if (elementCell) {",
+                  "                    pm.collectionVariables.set(\"activeCellId\", elementCell.id);",
+                  "                    console.log(\"Set activeCellId:\", elementCell.id);",
+                  "                }",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}, 500);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hero_name\": \"Ignis\",\n  \"power_level\": 99,\n  \"element\": \"Fire\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/rows",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "rows"]
+            },
+            "description": "Creates a valid row with all required fields properly typed."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Rows",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains rows array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('rows');",
+                  "    pm.expect(jsonData.rows).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Rows contain data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.rows.length > 0) {",
+                  "        const row = jsonData.rows[0];",
+                  "        pm.expect(row).to.have.property('id');",
+                  "        pm.expect(row).to.have.property('data');",
+                  "        pm.expect(row.data).to.be.an('object');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/rows",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "rows"]
+            },
+            "description": "Retrieves all rows with their cell data aggregated."
+          },
+          "response": []
+        }
+      ],
+      "description": "Row operations folder for creating and retrieving data."
+    },
+    {
+      "name": "04 Cell Operations",
+      "item": [
+        {
+          "name": "Update Cell (Patch)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cell updated successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('value');",
+                  "    pm.expect(jsonData.value).to.eql('Water');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Water\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cells/{{activeCellId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["cells", "{{activeCellId}}"]
+            },
+            "description": "Updates a single cell value with validation. Changes the element from Fire to Water."
+          },
+          "response": []
+        }
+      ],
+      "description": "Cell update operations with validation."
+    },
+    {
+      "name": "05 Validation & Errors",
+      "item": [
+        {
+          "name": "Fail: Wrong Data Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has validation error structure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('errors');",
+                  "    pm.expect(jsonData.errors).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Error contains field and reason\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const error = jsonData.errors[0];",
+                  "    pm.expect(error).to.have.property('field');",
+                  "    pm.expect(error).to.have.property('reason');",
+                  "    pm.expect(error.field).to.include('power_level');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hero_name\": \"Invalid Hero\",\n  \"power_level\": \"SO_STRONG\",\n  \"element\": \"Fire\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/rows",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "rows"]
+            },
+            "description": "Tests validation failure when sending string instead of number for power_level."
+          },
+          "response": []
+        },
+        {
+          "name": "Fail: Invalid Enum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has validation error structure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('errors');",
+                  "    pm.expect(jsonData.errors).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Error contains field and reason for enum\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const error = jsonData.errors.find(e => e.field === 'element');",
+                  "    pm.expect(error).to.exist;",
+                  "    pm.expect(error).to.have.property('reason');",
+                  "    pm.expect(error.reason).to.include('Fire');",
+                  "    pm.expect(error.reason).to.include('Water');",
+                  "    pm.expect(error.reason).to.include('Earth');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hero_name\": \"Air Bender\",\n  \"power_level\": 85,\n  \"element\": \"Air\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/rows",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "rows"]
+            },
+            "description": "Tests validation failure when providing enum value not in the allowed list."
+          },
+          "response": []
+        },
+        {
+          "name": "Fail: Missing Required Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has validation error structure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('errors');",
+                  "    pm.expect(jsonData.errors).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates missing required field\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const errors = jsonData.errors;",
+                  "    const missingFields = errors.filter(e => ",
+                  "        e.field === 'hero_name' || e.field === 'element'",
+                  "    );",
+                  "    pm.expect(missingFields.length).to.be.greaterThan(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"power_level\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/rows",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "rows"]
+            },
+            "description": "Tests validation failure when required fields (hero_name, element) are missing."
+          },
+          "response": []
+        },
+        {
+          "name": "Fail: Non-Finite Number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has validation error structure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('errors');",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates non-finite number\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const error = jsonData.errors.find(e => e.field === 'power_level');",
+                  "    pm.expect(error).to.exist;",
+                  "    pm.expect(error.reason).to.include('finite');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hero_name\": \"Infinite Hero\",\n  \"power_level\": 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,\n  \"element\": \"Fire\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tables/{{activeTableSlug}}/rows",
+              "host": ["{{baseUrl}}"],
+              "path": ["tables", "{{activeTableSlug}}", "rows"]
+            },
+            "description": "Tests validation failure when providing Infinity or non-finite number."
+          },
+          "response": []
+        }
+      ],
+      "description": "Negative test scenarios to verify validation and error handling."
+    },
+    {
+      "name": "06 Cleanup",
+      "item": [
+        {
+          "name": "Delete Row",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Row deleted successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('deleted');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rows/{{activeRowId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["rows", "{{activeRowId}}"]
+            },
+            "description": "Deletes a row and all its cells (cascading delete)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Column",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Column deleted successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('deleted');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/columns/{{activeColumnId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["columns", "{{activeColumnId}}"]
+            },
+            "description": "Deletes a column and all its cells across all rows (cascading delete)."
+          },
+          "response": []
+        }
+      ],
+      "description": "Cleanup operations to delete test data."
+    }
+  ]
+}
