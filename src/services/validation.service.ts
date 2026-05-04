@@ -5,6 +5,22 @@ import { logger } from '@/lib/logger';
 import { EnumValuesNotDefinedError, UnsupportedColumnTypeError } from './errors/validation.errors';
 import { RowData, JsonValue } from '@/types/data';
 
+type JsonPrimitive = string | number | boolean | null;
+type JsonObject = { [key: string]: JsonValueType };
+type JsonArray = JsonValueType[];
+type JsonValueType = JsonPrimitive | JsonObject | JsonArray;
+
+const jsonValueSchema: z.ZodType<JsonValueType> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonValueSchema),
+    z.record(z.string(), jsonValueSchema),
+  ])
+);
+
 export class ValidationService {
   static generateSchema(columns: ColumnMetadata[]): z.ZodObject<Record<string, z.ZodTypeAny>> {
     const shape: Record<string, z.ZodTypeAny> = {};
@@ -50,20 +66,10 @@ export class ValidationService {
         });
 
       case ColumnType.object:
-        return z.record(z.string(), z.union([
-          z.string(),
-          z.number(),
-          z.boolean(),
-          z.null(),
-        ]));
+        return z.record(z.string(), jsonValueSchema);
 
       case ColumnType.array:
-        return z.array(z.union([
-          z.string(),
-          z.number(),
-          z.boolean(),
-          z.null(),
-        ]));
+        return z.array(jsonValueSchema);
 
       default:
         throw new UnsupportedColumnTypeError(column.type);
